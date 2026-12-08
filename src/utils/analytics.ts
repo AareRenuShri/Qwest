@@ -13,6 +13,7 @@ import {
   getLastNDays,
   getMonthDates,
   getTodayKey,
+  parseDeadlineDate,
   getWeekDates,
 } from './dateUtils';
 
@@ -96,7 +97,7 @@ export function getDaySummary(data: AppData, dateKey: string): DaySummary {
   }
 
   const extraTasks = data.extraTasks.filter(
-    (t) => t.date === dateKey || t.deadlineDate === dateKey || t.deadline === dateKey
+    (t) => t.date === dateKey || parseDeadlineDate(t.deadlineDate, t.deadline) === dateKey
   );
 
   let completedCount = 0;

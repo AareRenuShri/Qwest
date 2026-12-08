@@ -82,7 +82,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         )
         window.title = "Qwest — Daily Habit Tracker"
         window.isReleasedWhenClosed = false
-        window.collectionBehavior = [.fullScreenPrimary, .canJoinAllSpaces]
+        window.collectionBehavior = [.fullScreenPrimary]
         window.contentView = webView
         window.center()
 

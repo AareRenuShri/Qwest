@@ -17,7 +17,7 @@ import {
   saveAppData,
 } from '../utils/storage';
 import { calculateGamification, GamificationStats } from '../utils/analytics';
-import { getTodayKey } from '../utils/dateUtils';
+import { getTodayKey, parseDeadlineDate } from '../utils/dateUtils';
 import { fetchCloudAppData, saveCloudAppData, supabase } from '../utils/supabase';
 
 interface AppContextValue {
@@ -91,18 +91,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Sync pending deadlines to the macOS desktop note widget (when running inside Qwest.app)
   useEffect(() => {
     const priorityRank: Record<string, number> = { high: 0, medium: 1, low: 2 };
-    const resolveDeadlineDate = (t: ExtraTask): string => {
-      if (t.deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(t.deadlineDate)) return t.deadlineDate;
-      if (t.deadline && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline)) return t.deadline;
-      return t.date;
-    };
-
     const pendingDeadlines = data.extraTasks
       .filter((t) => t.status === 'pending' && Boolean(t.deadlineDate || t.deadline))
       .map((t) => ({
         id: t.id,
         title: t.title,
-        date: resolveDeadlineDate(t),
+        date: parseDeadlineDate(t.deadlineDate, t.deadline) || t.date,
         priority: t.priority,
         category: t.category,
       }))

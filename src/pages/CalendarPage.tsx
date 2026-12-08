@@ -9,6 +9,7 @@ import {
   getMonthDates,
   getTodayKey,
   getWeekDates,
+  parseDeadlineDate,
   toDateKey,
   WEEKDAY_LABELS,
 } from '../utils/dateUtils';
@@ -293,7 +294,7 @@ export function CalendarPage({
                   priority={t.priority}
                   status={t.status}
                   badgeText={
-                    t.deadlineDate === selectedDate || t.deadline === selectedDate
+                    parseDeadlineDate(t.deadlineDate, t.deadline) === selectedDate
                       ? 'Deadline'
                       : 'Extra'
                   }

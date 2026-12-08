@@ -80,3 +80,22 @@ export function getGreeting(): { text: string; period: 'morning' | 'afternoon' |
 }
 
 export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * Extracts a normalized YYYY-MM-DD deadline date from either `deadlineDate`
+ * or a `deadline` string (supporting YYYY-MM-DD, DD/MM/YYYY, and DD-MM-YYYY).
+ */
+export function parseDeadlineDate(deadlineDate?: string, deadline?: string): string | null {
+  if (deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(deadlineDate.trim())) {
+    return deadlineDate.trim();
+  }
+  const raw = (deadline || '').trim();
+  if (!raw) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const dmy = raw.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+  if (dmy) {
+    const [, dd, mm, yyyy] = dmy;
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  return null;
+}
