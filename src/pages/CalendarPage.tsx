@@ -148,6 +148,9 @@ export function CalendarPage({
             ))}
             {monthDates.map((dk) => {
               const s = getDaySummary(data, dk);
+              const deadlineCount = s.extraTasks.filter(
+                (t) => t.status === 'pending' && parseDeadlineDate(t.deadlineDate, t.deadline) === dk
+              ).length;
               const isSelected = dk === selectedDate;
               const isToday = dk === today;
               return (
@@ -175,11 +178,15 @@ export function CalendarPage({
                       </span>
                     )}
                   </div>
-                  {s.totalCount > 0 && (
+                  {deadlineCount > 0 ? (
+                    <div className="text-[9px] font-bold text-[#9A4E6E] truncate">
+                      {deadlineCount} due
+                    </div>
+                  ) : s.totalCount > 0 ? (
                     <div className="hidden sm:block text-[9px] font-semibold text-[#6B667C] truncate">
                       {s.completedCount}/{s.totalCount} done
                     </div>
-                  )}
+                  ) : null}
                 </button>
               );
             })}
