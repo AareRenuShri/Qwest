@@ -165,11 +165,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         return label
     }
 
-    func todayKey() -> String {
+    func dateKey(offsetDays: Int = 0) -> String {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd"
         df.locale = Locale(identifier: "en_US_POSIX")
-        return df.string(from: Date())
+        let target = Calendar.current.date(byAdding: .day, value: offsetDays, to: Date()) ?? Date()
+        return df.string(from: target)
     }
 
     func formatShortDate(_ dateStr: String) -> String {
@@ -192,7 +193,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         let header = makeShadowLabel(headerText, size: 10.5, weight: .bold, color: NSColor.white.withAlphaComponent(0.78))
         desktopNoteStack.addArrangedSubview(header)
 
-        let today = todayKey()
+        let today = dateKey(offsetDays: 0)
+        let tomorrow = dateKey(offsetDays: 1)
         let maxVisible = 6
 
         if deadlines.isEmpty {
@@ -208,10 +210,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
 
                 let isOverdue = item.date < today
                 let isToday = item.date == today
-                let dateText = isOverdue ? "Overdue · \(formatShortDate(item.date))" : (isToday ? "Today" : formatShortDate(item.date))
+                let isTomorrow = item.date == tomorrow
+                let dateText = isOverdue
+                    ? "Overdue · \(formatShortDate(item.date))"
+                    : (isToday ? "Today" : (isTomorrow ? "Tmrw" : formatShortDate(item.date)))
                 let dateColor: NSColor = isOverdue
                     ? NSColor(red: 1.0, green: 0.65, blue: 0.74, alpha: 1.0)
-                    : (isToday ? NSColor(red: 1.0, green: 0.87, blue: 0.48, alpha: 1.0) : NSColor.white.withAlphaComponent(0.78))
+                    : (isToday
+                        ? NSColor(red: 1.0, green: 0.87, blue: 0.48, alpha: 1.0)
+                        : (isTomorrow ? NSColor(red: 0.72, green: 0.93, blue: 0.82, alpha: 1.0) : NSColor.white.withAlphaComponent(0.78)))
 
                 let titleLabel = makeShadowLabel("• \(item.title)", size: 12.5, weight: .semibold, color: .white)
                 titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

@@ -178,15 +178,20 @@ export function CalendarPage({
                       </span>
                     )}
                   </div>
-                  {deadlineCount > 0 ? (
-                    <div className="text-[9px] font-bold text-[#9A4E6E] truncate">
-                      {deadlineCount} due
+                  {(s.totalCount > 0 || deadlineCount > 0) && (
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      {s.totalCount > 0 && (
+                        <span className="hidden sm:inline text-[9px] font-semibold text-[#6B667C] truncate">
+                          {s.completedCount}/{s.totalCount} done
+                        </span>
+                      )}
+                      {deadlineCount > 0 && (
+                        <span className="text-[9px] font-bold text-[#9A4E6E] truncate">
+                          {deadlineCount} due
+                        </span>
+                      )}
                     </div>
-                  ) : s.totalCount > 0 ? (
-                    <div className="hidden sm:block text-[9px] font-semibold text-[#6B667C] truncate">
-                      {s.completedCount}/{s.totalCount} done
-                    </div>
-                  ) : null}
+                  )}
                 </button>
               );
             })}
