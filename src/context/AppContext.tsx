@@ -88,6 +88,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveAppData(data);
   }, [data]);
 
+  // Sync pending deadlines to the macOS desktop note widget (when running inside Qwest.app)
+  useEffect(() => {
+    const priorityRank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+    const pendingDeadlines = data.extraTasks
+      .filter((t) => t.status === 'pending')
+      .sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (priorityRank[a.priority] ?? 3) - (priorityRank[b.priority] ?? 3);
+      })
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        date: t.date,
+        priority: t.priority,
+        category: t.category,
+      }));
+
+    try {
+      const wk = (
+        window as unknown as {
+          webkit?: {
+            messageHandlers?: {
+              qwestDeadlines?: { postMessage: (msg: unknown) => void };
+            };
+          };
+        }
+      ).webkit;
+      wk?.messageHandlers?.qwestDeadlines?.postMessage(pendingDeadlines);
+    } catch {
+      // Ignore outside WKWebView
+    }
+  }, [data.extraTasks]);
+
   // Listen for Supabase Auth session & load/hydrate cloud data on sign-in
   useEffect(() => {
     let mounted = true;
