@@ -91,19 +91,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Sync pending deadlines to the macOS desktop note widget (when running inside Qwest.app)
   useEffect(() => {
     const priorityRank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+    const resolveDeadlineDate = (t: ExtraTask): string => {
+      if (t.deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(t.deadlineDate)) return t.deadlineDate;
+      if (t.deadline && /^\d{4}-\d{2}-\d{2}$/.test(t.deadline)) return t.deadline;
+      return t.date;
+    };
+
     const pendingDeadlines = data.extraTasks
-      .filter((t) => t.status === 'pending')
-      .sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return (priorityRank[a.priority] ?? 3) - (priorityRank[b.priority] ?? 3);
-      })
+      .filter((t) => t.status === 'pending' && Boolean(t.deadlineDate || t.deadline))
       .map((t) => ({
         id: t.id,
         title: t.title,
-        date: t.date,
+        date: resolveDeadlineDate(t),
         priority: t.priority,
         category: t.category,
-      }));
+      }))
+      .sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (priorityRank[a.priority] ?? 3) - (priorityRank[b.priority] ?? 3);
+      });
 
     try {
       const wk = (

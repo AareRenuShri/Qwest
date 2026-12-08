@@ -95,7 +95,9 @@ export function getDaySummary(data: AppData, dateKey: string): DaySummary {
     }
   }
 
-  const extraTasks = data.extraTasks.filter((t) => t.date === dateKey);
+  const extraTasks = data.extraTasks.filter(
+    (t) => t.date === dateKey || t.deadlineDate === dateKey || t.deadline === dateKey
+  );
 
   let completedCount = 0;
   let pendingCount = 0;

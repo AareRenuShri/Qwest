@@ -25,6 +25,7 @@ export function ExtraTaskFormModal({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(defaultDate || getTodayKey());
+  const [deadlineDate, setDeadlineDate] = useState('');
   const [deadline, setDeadline] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
   const [category, setCategory] = useState<Category>('Projects');
@@ -36,13 +37,21 @@ export function ExtraTaskFormModal({
         setTitle(editingTask.title);
         setDescription(editingTask.description);
         setDate(editingTask.date);
-        setDeadline(editingTask.deadline || '');
+        const legacyDate =
+          !editingTask.deadlineDate &&
+          editingTask.deadline &&
+          /^\d{4}-\d{2}-\d{2}$/.test(editingTask.deadline)
+            ? editingTask.deadline
+            : '';
+        setDeadlineDate(editingTask.deadlineDate || legacyDate);
+        setDeadline(legacyDate ? '' : editingTask.deadline || '');
         setPriority(editingTask.priority);
         setCategory(editingTask.category);
       } else {
         setTitle('');
         setDescription('');
         setDate(defaultDate || getTodayKey());
+        setDeadlineDate('');
         setDeadline('');
         setPriority('medium');
         setCategory('Projects');
@@ -67,6 +76,7 @@ export function ExtraTaskFormModal({
       title: title.trim(),
       description: description.trim(),
       date,
+      deadlineDate: deadlineDate || undefined,
       deadline: deadline.trim() || undefined,
       priority,
       category,
@@ -134,7 +144,7 @@ export function ExtraTaskFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#6B667C] mb-1">Assigned Date *</label>
               <input
@@ -144,19 +154,30 @@ export function ExtraTaskFormModal({
                   setDate(e.target.value);
                   setError('');
                 }}
-                className="w-full rounded-2xl border border-[#DCE8F3] bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9EAF7]"
+                className="w-full rounded-2xl border border-[#DCE8F3] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9EAF7]"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-[#6B667C] mb-1">
-                Deadline / Time (optional)
+                Deadline Date
+              </label>
+              <input
+                type="date"
+                value={deadlineDate}
+                onChange={(e) => setDeadlineDate(e.target.value)}
+                className="w-full rounded-2xl border border-[#DCE8F3] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9EAF7]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#6B667C] mb-1">
+                Time (optional)
               </label>
               <input
                 type="text"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 placeholder="e.g., 5:00 PM"
-                className="w-full rounded-2xl border border-[#DCE8F3] bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9EAF7]"
+                className="w-full rounded-2xl border border-[#DCE8F3] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9EAF7]"
               />
             </div>
           </div>

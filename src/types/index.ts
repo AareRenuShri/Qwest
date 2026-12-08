@@ -58,8 +58,9 @@ export interface ExtraTask {
   id: string;
   title: string;
   description: string;
-  date: string; // YYYY-MM-DD
-  deadline?: string; // e.g. "17:00" or "2026-11-30"
+  date: string; // YYYY-MM-DD (assigned date)
+  deadlineDate?: string; // YYYY-MM-DD (optional due/deadline date)
+  deadline?: string; // e.g. "17:00" or "5:00 PM"
   priority: Priority;
   category: Category;
   status: TaskStatus;

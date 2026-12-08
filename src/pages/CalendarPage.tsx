@@ -292,7 +292,12 @@ export function CalendarPage({
                   category={t.category}
                   priority={t.priority}
                   status={t.status}
-                  badgeText="Extra"
+                  badgeText={
+                    t.deadlineDate === selectedDate || t.deadline === selectedDate
+                      ? 'Deadline'
+                      : 'Extra'
+                  }
+                  timeLabel={t.deadline}
                   missedReasonTag={t.missedReasonTag}
                   missedReasonText={t.missedReasonText}
                   tintColor="#D9EAF7"
