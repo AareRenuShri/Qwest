@@ -213,7 +213,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 let isTomorrow = item.date == tomorrow
                 let dateText = isOverdue
                     ? "Overdue · \(formatShortDate(item.date))"
-                    : (isToday ? "Today" : (isTomorrow ? "Tmrw" : formatShortDate(item.date)))
+                    : (isToday ? "Today" : (isTomorrow ? "Tomorrow" : formatShortDate(item.date)))
                 let dateColor: NSColor = isOverdue
                     ? NSColor(red: 1.0, green: 0.65, blue: 0.74, alpha: 1.0)
                     : (isToday
