@@ -159,6 +159,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         desktopNoteContainer.layer?.borderColor = NSColor.white.withAlphaComponent(0.24).cgColor
         desktopNoteContainer.onClick = { [weak self] in
             self?.showWindow()
+            self?.webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('qwest-open-tasks'))", completionHandler: nil)
         }
 
         desktopNoteStack = NSStackView()

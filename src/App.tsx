@@ -87,6 +87,12 @@ function AppShell() {
   };
 
   const [page, setPage] = useState<PageId>('home');
+
+  useEffect(() => {
+    const onOpenTasks = () => setPage('tasks');
+    window.addEventListener('qwest-open-tasks', onOpenTasks);
+    return () => window.removeEventListener('qwest-open-tasks', onOpenTasks);
+  }, []);
   const [journalOpen, setJournalOpen] = useState(false);
   const [habitModalOpen, setHabitModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
