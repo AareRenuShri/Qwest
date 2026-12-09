@@ -29,6 +29,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     var desktopNoteContainer: ClickableNoteView!
     var desktopNoteStack: NSStackView!
     var deadlines: [DeadlineItem] = []
+    var refreshTimer: Timer?
+    var lastRenderedDay: String = ""
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 1. Setup Menu Bar Icon
@@ -98,7 +100,34 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             desktopNoteWindow.orderFront(nil)
         }
 
+        // 5. Auto-refresh desktop note on midnight, Mac wake, and every 60s
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleDayOrWakeChange),
+            name: .NSCalendarDayChanged,
+            object: nil
+        )
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(handleDayOrWakeChange),
+            name: NSWorkspace.didWakeNotification,
+            object: nil
+        )
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            let currentDay = self.dateKey(offsetDays: 0)
+            if currentDay != self.lastRenderedDay {
+                self.renderDesktopNote()
+            }
+        }
+
         showWindow()
+    }
+
+    @objc func handleDayOrWakeChange() {
+        DispatchQueue.main.async { [weak self] in
+            self?.renderDesktopNote()
+        }
     }
 
     func setupDesktopNoteWindow() {
@@ -194,6 +223,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         desktopNoteStack.addArrangedSubview(header)
 
         let today = dateKey(offsetDays: 0)
+        lastRenderedDay = today
         let tomorrow = dateKey(offsetDays: 1)
         let maxVisible = 6
 
