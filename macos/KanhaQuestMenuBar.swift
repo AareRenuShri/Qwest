@@ -244,11 +244,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 let dateText = isOverdue
                     ? "Overdue · \(formatShortDate(item.date))"
                     : (isToday ? "Today" : (isTomorrow ? "Tomorrow" : formatShortDate(item.date)))
-                let dateColor: NSColor = isOverdue
-                    ? NSColor(red: 1.0, green: 0.65, blue: 0.74, alpha: 1.0)
-                    : (isToday
-                        ? NSColor(red: 1.0, green: 0.87, blue: 0.48, alpha: 1.0)
-                        : (isTomorrow ? NSColor(red: 0.72, green: 0.93, blue: 0.82, alpha: 1.0) : NSColor.white.withAlphaComponent(0.78)))
+                let dateColor: NSColor = (isOverdue || isToday)
+                    ? NSColor(red: 1.0, green: 0.42, blue: 0.48, alpha: 1.0)
+                    : (isTomorrow
+                        ? NSColor(red: 1.0, green: 0.88, blue: 0.40, alpha: 1.0)
+                        : NSColor(red: 0.49, green: 0.91, blue: 0.66, alpha: 1.0))
 
                 let titleLabel = makeShadowLabel("• \(item.title)", size: 12.5, weight: .semibold, color: .white)
                 titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
