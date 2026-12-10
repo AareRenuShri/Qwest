@@ -84,7 +84,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         )
         window.title = "Qwest — Daily Habit Tracker"
         window.isReleasedWhenClosed = false
-        window.collectionBehavior = [.fullScreenPrimary]
+        window.collectionBehavior = [.fullScreenPrimary, .moveToActiveSpace]
         window.contentView = webView
         window.center()
 
@@ -352,7 +352,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        window.orderFrontRegardless()
     }
 
     @objc func reloadPage() {
